@@ -83,7 +83,7 @@ main{padding:22px 0 56px}
 {
 const S=k=>'https://www.musinsa.com/search/goods?keyword='+encodeURIComponent(k);
 const D=[
-['26.12.14','상의','인템포무드','리브드 스웨트 헨리넥','그레이 · XL',38400,'https://www.musinsa.com/products/4380185','img/33.jpg?v=3'],
+['26.12.14','상의','인템포무드','리브드 스웨트 헨리넥','그레이 · XL',33580,'https://www.musinsa.com/products/4380185','img/33.jpg?v=3'],
 ['26.08.16','잡화','아이엠제이','볼드 멜팅 반지','16호',22320,'https://www.musinsa.com/products/6258239','img/31.jpg?v=3'],
 ['26.08.12','상의','알리스','썸머 소프트 슬럽 U넥 크롭 티셔츠 [2COLOR]','멜란지그레이 · L',27180,'https://www.musinsa.com/products/6175927','img/32.jpg?v=3'],
 ['26.06.24','상의','인템포무드','하프 위트 버튼 스트라이프 니트_블랙','블랙 · L',32550,'https://www.musinsa.com/products/5107472','img/01.jpg?v=3'],
@@ -131,7 +131,6 @@ function draw(){
 <div class="brand">${esc(d.brand)}</div>
 <div class="name">${esc(d.name)}</div>
 <div class="opt">${esc(d.opt)}</div>
-<div class="row"><span class="date">${esc(d.date)}</span></div>
 </article>`).join('');
 }
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;for(const x of chips.children)x.setAttribute('aria-pressed',x===b);draw()});
