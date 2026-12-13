@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>의류 리스트</title>
+<meta name="claude:search" content="무신사에서 산 옷과 잡화를 사진과 함께 모아 둔 옷장 룩북 페이지. 아우터, 상의, 하의, 신발, 잡화로 걸러 보고 가격순으로 정렬할 수 있고, 각 상품에서 무신사 페이지로 이동한다. 검정 바탕에 흰 글씨와 빨간 포인트의 편집숍 룩북 스타일.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0a;--ink:#f4f4f2;--mute:#8a8a86;--line:#222;--card:#141414;--acc:#ff3b2f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:44px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--acc);display:inline-block}
+h1{font-size:clamp(44px,12vw,96px);line-height:.95;margin:14px 0 26px;font-weight:900;letter-spacing:-.04em}
+h1 span{color:var(--acc)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:end}
+@media(max-width:700px){.top{grid-template-columns:1fr}}
+.stats{display:flex;gap:28px}
+.stats b{display:block;font-size:32px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute)}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:48px minmax(0,1fr) 96px;align-items:center;gap:12px;font-size:14px}
+.bar div{height:6px;background:#1d1d1d;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.bar:first-child i{background:var(--acc)}
+.bar em{font-style:normal;text-align:end;color:var(--mute);font-variant-numeric:tabular-nums}
+</style>
+<header>
+  <div class="wrap">
+    <h1>의류 리스트<span>.</span></h1>
+    <div class="top">
+      <div class="stats">
+        <div><b id="cnt"></b><span>아이템</span></div>
+        <div><b id="sum"></b><span>총 결제액</span></div>
+      </div>
+      <div class="bars" id="bars"></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.ctrl{position:sticky;top:0;z-index:2;background:rgba(10,10,10,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.ctrl .wrap{display:flex;gap:8px;padding-block:12px;align-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+button{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #2c2c2c;background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap;flex:none}
+button[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink)}
+button small{font-weight:500;opacity:.55;margin-left:3px}
+#sort{border-color:transparent;color:var(--mute)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+<nav class="ctrl"><div class="wrap"><div class="chips" id="chips"></div><button id="sort" type="button">최신순 ↓</button></div></nav>
+
+<style>
+main{padding:22px 0 56px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,220px),1fr));gap:22px 14px}
+.item{display:flex;flex-direction:column}
+.ph{position:relative;display:block;aspect-ratio:252/300;border-radius:6px;overflow:hidden;background:#1a1a1a}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.ph:hover img{transform:scale(1.04)}
+.tag{position:absolute;top:8px;left:8px;font-size:11px;font-weight:700;background:rgba(0,0,0,.65);color:#fff;padding:3px 8px;border-radius:999px}
+.brand{font-size:13px;font-weight:800;margin-top:10px;letter-spacing:.01em}
+.name{font-size:14px;color:#cfcfcb;line-height:1.35;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.opt{font-size:12px;color:var(--mute);margin-top:3px}
+.row{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;gap:6px}
+.price{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.date{font-size:12px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:36px;border-top:1px solid var(--line);padding-top:18px}
+</style>
+<main><div class="wrap">
+  <div class="grid" id="grid"></div>
+</div></main>
+
+<script>
+{
+const S=k=>'https://www.musinsa.com/search/goods?keyword='+encodeURIComponent(k);
+const D=[
+['26.08.16','잡화','아이엠제이','볼드 멜팅 반지','16호',22320,'https://www.musinsa.com/products/6258239','../img/31.jpg?v=3'],
+['26.08.12','상의','알리스','썸머 소프트 슬럽 U넥 크롭 티셔츠 [2COLOR]','멜란지그레이 · L',27180,'https://www.musinsa.com/products/6175927','../img/32.jpg?v=3'],
+['26.06.24','상의','인템포무드','하프 위트 버튼 스트라이프 니트_블랙','블랙 · L',32550,'https://www.musinsa.com/products/5107472','../img/01.jpg?v=3'],
+['26.06.19','상의','후브스','백스테이지 헨리넥 반팔티 [크림]','L',35340,'https://www.musinsa.com/products/6254213','../img/02.jpg?v=3'],
+['26.06.19','상의','르아르','에센셜 스트라이프 크롭 티셔츠 [멀티 네이비 ST]','L',21640,'https://www.musinsa.com/products/5216989','../img/03.jpg?v=3'],
+['26.06.19','하의','엘엑스티','워시드 코튼 와이드 카고 버뮤다 팬츠 [카키]','L',31040,'https://www.musinsa.com/products/6405253','../img/04.jpg?v=3'],
+['26.04.21','상의','트릴리온','리브드 링 스냅 헨리넥 슬리브리스','블랙 · M',20760,'https://www.musinsa.com/products/5026628','../img/05.jpg?v=3'],
+['26.04.01','아우터','아워데이즈','코모 패널 해링턴 자켓','워시드 카키 · L',62150,'https://www.musinsa.com/products/5861277','../img/06.jpg?v=3'],
+['26.03.23','잡화','토우토우 아카이브','피스마크 심볼 팔찌 터쿼이즈','MEN',31250,'https://www.musinsa.com/products/2773647','../img/08.jpg?v=3'],
+['26.03.01','아우터','도프제이슨','인시전 크롭 레더 자켓 BLACK','M',128090,'https://www.musinsa.com/products/5978834','../img/09.jpg?v=3'],
+['26.03.01','하의','어널러코드','리자드 데님팬츠 (흑청)','M',32270,'https://www.musinsa.com/products/3421113','../img/10.jpg?v=3'],
+['26.03.01','상의','테이크이지','[2PACK] 솔리드 크롭 티셔츠','멜란지그레이 M · 블랙 M',36290,'https://www.musinsa.com/products/6009316','../img/11.jpg?v=3'],
+['26.02.23','상의','리메인세컨드','오버핏 플란넬 포켓 체크 셔츠 [딥블루]','M',18200,'https://www.musinsa.com/products/5251265','../img/12.jpg?v=3'],
+['26.02.23','잡화','일오공칠','[10PACK] 1507 베이직 트라우져 립삭스','스노우 화이트5 + 블랙5',17940,'https://www.musinsa.com/products/1342874','../img/13.jpg?v=3'],
+['26.02.23','상의','커스텀어클락','체크 롱 슬리브 셔츠 COOSSH190','카키 · M',34200,'https://www.musinsa.com/products/3858276','../img/14.jpg?v=3'],
+['26.02.23','아우터','트릴리온','빈티지 워시드 크롭 코튼 자켓_차콜','M',47070,'https://www.musinsa.com/products/5861734','../img/15.jpg?v=3'],
+['26.02.23','신발','페몬트','dress (black)','280',131100,'https://www.musinsa.com/products/3115168','../img/17.jpg?v=3'],
+['26.02.20','상의','위캔더스','BIG FOOT HOODIE (BLACK)','M',54690,'https://www.musinsa.com/products/5452638','../img/19.jpg?v=3'],
+['26.02.20','하의','스탠다드에러','87-STAN047 벌룬핏 워싱 와이드 데님팬츠 빈티지 블루','M',23900,'https://www.musinsa.com/products/3902775','../img/20.jpg?v=3'],
+['26.02.20','아우터','에즈카톤','이지 크롭 피그먼트 후드집업 딥그레이','딥그레이 · M',41770,'https://www.musinsa.com/products/3907413','../img/21.jpg?v=3'],
+['26.02.20','상의','트릴리온','세미 크롭 헨리넥 니트_스트라이프 블랙','L',34000,'https://www.musinsa.com/products/5928550','../img/22.jpg?v=3'],
+['26.02.19','상의','인템포무드','스탠다드 래글런 케이블 니트','카키 · M',28500,'https://www.musinsa.com/products/3451036','../img/23.jpg?v=3'],
+['26.02.17','잡화','잔스포츠','슈퍼패키지','BLACK',52560,'https://www.musinsa.com/products/5895083','../img/24.jpg?v=3'],
+['26.02.16','잡화','지오다노','베이직 레더 벨트 130004','블랙 · M',16800,'https://www.musinsa.com/products/1648533','../img/25.jpg?v=3'],
+['26.02.16','하의','브랜디드','WIDE DENIM PANTS [OIL BLACK]','30',63700,'https://www.musinsa.com/products/5382554','../img/26.jpg?v=3'],
+['26.02.16','하의','브랜디드','EXTRA WIDE DENIM PANTS [MEDIUM BLUE]','28',63700,'https://www.musinsa.com/products/4409072','../img/27.jpg?v=3'],
+['26.02.16','하의','어널러코드','사계절 쓰리턱 트레이닝팬츠','Gray · M',24500,'https://www.musinsa.com/products/2744549','../img/28.jpg?v=3'],
+['26.02.16','상의','무신사 스탠다드','베이식 크루 넥 티셔츠 2팩','블랙/멜란지 그레이 · L',45910,'https://www.musinsa.com/products/2050094','../img/29.jpg?v=3'],
+['26.02.16','신발','컨버스','척 70 클래식 블랙 162050C','285',84100,'https://www.musinsa.com/products/810033','../img/30.jpg?v=3']
+].map((r,i)=>({i,date:r[0],cat:r[1],brand:r[2],name:r[3],opt:r[4],price:r[5],url:r[6],img:r[7]}));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>n.toLocaleString('ko-KR')+'원';
+const CATS=['아우터','상의','하의','신발','잡화'];
+document.getElementById('cnt').textContent=D.length+'개';
+document.getElementById('sum').textContent=won(D.reduce((a,b)=>a+b.price,0));
+const byCat=CATS.map(c=>({c,s:D.filter(d=>d.cat===c).reduce((a,b)=>a+b.price,0)})).sort((a,b)=>b.s-a.s);
+const mx=Math.max(...byCat.map(x=>x.s));
+document.getElementById('bars').innerHTML=byCat.map(x=>`<div class="bar"><span>${x.c}</span><div><i style="width:${x.s/mx*100}%"></i></div><em>${won(x.s)}</em></div>`).join('');
+let cat='전체',sort=0;
+const SORTS=['최신순 ↓','높은 가격순','낮은 가격순'];
+const chips=document.getElementById('chips');
+chips.innerHTML=['전체',...CATS].map(c=>{const n=c==='전체'?D.length:D.filter(d=>d.cat===c).length;return `<button type="button" data-c="${c}" aria-pressed="${c===cat}">${c}<small>${n}</small></button>`}).join('');
+function draw(){
+  let L=D.filter(d=>cat==='전체'||d.cat===cat);
+  if(sort===1)L=[...L].sort((a,b)=>b.price-a.price);
+  if(sort===2)L=[...L].sort((a,b)=>a.price-b.price);
+  document.getElementById('grid').innerHTML=L.map(d=>`<article class="item">
+<a class="ph" href="${esc(d.url)}" target="_blank" rel="noopener"><img src="${esc(d.img)}" alt="${esc(d.brand+' '+d.name)}" loading="lazy"><span class="tag">${esc(d.cat)}</span></a>
+<div class="brand">${esc(d.brand)}</div>
+<div class="name">${esc(d.name)}</div>
+<div class="opt">${esc(d.opt)}</div>
+<div class="row"><span class="price">${won(d.price)}</span><span class="date">${esc(d.date)}</span></div>
+</article>`).join('');
+}
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;for(const x of chips.children)x.setAttribute('aria-pressed',x===b);draw()});
+const sb=document.getElementById('sort');
+sb.addEventListener('click',()=>{sort=(sort+1)%3;sb.textContent=SORTS[sort];draw()});
+draw();
+}
+</script>
+<style>:root{--bg:#fafaf8;--ink:#1d1d1b;--mute:#9a9a95;--line:#ececea;--acc:#1d1d1b;color-scheme:light}
+h1{font-weight:300;font-size:clamp(40px,11vw,80px);letter-spacing:-.03em}
+h1 span{color:#c8c8c4}
+.stats b{font-weight:300}
+.bar div{background:#ededeb;height:2px}.bar i,.bar:first-child i{background:var(--ink)}
+.ctrl{background:rgba(250,250,248,.9)}
+button{border:none;font-weight:400;color:var(--mute);padding:0 10px}
+button[aria-pressed=true]{background:none;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:6px}
+.grid{grid-template-columns:repeat(2,1fr);gap:40px 12px}
+.ph{border-radius:0;background:#f0f0ee}
+.tag{display:none}
+.brand{font-weight:500;font-size:12px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.name{color:var(--ink);font-size:14px}
+.price{font-weight:500}
+</style></body>
+</html>
